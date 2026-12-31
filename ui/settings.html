@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ModeTap</title>
+<style>
+  :root {
+    --bg-canvas: #F5F3EF;
+    --bg-rail: #EFECE6;
+    --bg-surface: #FFFFFF;
+    --bg-surface-subtle: #F8F7F4;
+    --bg-seg: rgba(24, 24, 27, 0.055);
+    --bg-seg-active: #FFFFFF;
+    --border: rgba(24, 24, 27, 0.09);
+    --border-strong: rgba(24, 24, 27, 0.16);
+    --text-primary: #18181B;
+    --text-secondary: #52525B;
+    --text-muted: #84848E;
+    --btn-primary-bg: #1F2329;
+    --btn-primary-fg: #FFFFFF;
+    --btn-primary-hover: #323740;
+    --cn: #B36450;
+    --cn-soft: rgba(179, 100, 80, 0.12);
+    --en: #587091;
+    --en-soft: rgba(88, 112, 145, 0.12);
+    --caps: #9E7E44;
+    --caps-soft: rgba(158, 126, 68, 0.13);
+    --ok: #3B7D5C;
+    --ok-soft: rgba(59, 125, 92, 0.12);
+    --warn: #9E7E44;
+    --warn-bg: #FBF6EC;
+    --warn-border: rgba(158, 126, 68, 0.28);
+    --danger: #B35243;
+    --shadow-sm: 0 1px 2px rgba(15, 15, 20, 0.05);
+    --shadow-pill: 0 4px 16px rgba(15, 15, 20, 0.08), 0 1px 2px rgba(15, 15, 20, 0.05);
+    --hud-bg: rgba(249, 248, 246, 0.94);
+    --hud-border: rgba(24, 24, 27, 0.10);
+    --switch-off: rgba(24, 24, 27, 0.18);
+    --switch-on: #587091;
+    --focus-ring: rgba(88, 112, 145, 0.30);
+    --radius-card: 10px;
+    --radius-ctrl: 7px;
+  }
+
+  html[data-theme="dark"] {
+    --bg-canvas: #18181B;
+    --bg-rail: #131316;
+    --bg-surface: #202024;
+    --bg-surface-subtle: #1B1B1F;
+    --bg-seg: rgba(255, 255, 255, 0.065);
+    --bg-seg-active: #3E3E47;
+    --border: rgba(255, 255, 255, 0.085);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text-primary: #F4F4F5;
+    --text-secondary: #A1A1AA;
+    --text-muted: #71717A;
+    --btn-primary-bg: #F4F4F5;
+    --btn-primary-fg: #18181B;
+    --btn-primary-hover: #E4E4E7;
+    --cn: #C97E6B;
+    --cn-soft: rgba(201, 126, 107, 0.16);
+    --en: #7A95B8;
+    --en-soft: rgba(122, 149, 184, 0.17);
+    --caps: #C2A368;
+    --caps-soft: rgba(194, 163, 104, 0.16);
+    --ok: #5EA680;
+    --ok-soft: rgba(94, 166, 128, 0.15);
+    --warn: #C2A368;
+    --warn-bg: rgba(194, 163, 104, 0.11);
+    --warn-border: rgba(194, 163, 104, 0.28);
+    --danger: #C97E6B;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --shadow-pill: 0 6px 20px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.28);
+    --hud-bg: rgba(31, 31, 34, 0.94);
+    --hud-border: rgba(255, 255, 255, 0.11);
+    --switch-off: rgba(255, 255, 255, 0.18);
+    --switch-on: #7A95B8;
+    --focus-ring: rgba(122, 149, 184, 0.36);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    user-select: none;
+  }
+
+  button, input, select {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 172px 1fr;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* Left Navigation Rail */
+  .rail {
+    background: var(--bg-rail);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 10px 12px;
+    gap: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 2px 8px;
+  }
+
+  .brand-mark {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #2E2825 0%, #1F1B19 100%);
+    border: 1px solid rgba(245, 240, 232, 0.16);
+    color: #F5F1E8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Noto Serif SC", "Georgia", serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    padding-bottom: 2px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.20);
+    flex-shrink: 0;
+  }
+
+  .brand-mark::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 2.5px;
+    height: 1.5px;
+    border-radius: 999px;
+    background: #C97E6B;
+  }
+
+  .brand-name {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-ver {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    margin-left: auto;
+  }
+
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-ctrl);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    text-align: left;
+    font-weight: 500;
+    transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .nav-btn:hover {
+    background: var(--bg-seg);
+    color: var(--text-primary);
+  }
+
+  .nav-btn.active {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border-color: var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .nav-btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    opacity: 0.85;
+  }
+
+  .nav-count {
+    margin-left: auto;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    padding: 0 6px;
+    height: 18px;
+    line-height: 18px;
+    border-radius: 999px;
+    background: var(--bg-seg);
+    color: var(--text-secondary);
+  }
+
+  .rail-footer {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .status-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: var(--radius-ctrl);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-ok { background: var(--ok); }
+  .dot-paused { background: var(--caps); }
+  .dot-cn { background: var(--cn); }
+  .dot-en { background: var(--en); }
+  .dot-caps { background: var(--caps); }
+
+  .rail-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 0 2px;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 11.5px;
+    transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .icon-btn:hover {
+    background: var(--bg-seg);
+    color: var(--text-primary);
+  }
+
+  .icon-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Main Pane */
+  .main {
+    overflow-y: auto;
+    padding: 18px 26px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .main::-webkit-scrollbar {
+    width: 7px;
+  }
+  .main::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 999px;
+  }
+
+  .page {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 560px;
+    width: 100%;
+  }
+
+  .page.active {
+    display: flex;
+  }
+
+  .page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 28px;
+  }
+
+  .page-title {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  /* Diagnostic Banner (hidden unless issues exist) */
+  .diag-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-card);
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: var(--text-primary);
+  }
+
+  .diag-banner.visible {
+    display: flex;
+  }
+
+  .diag-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .diag-left svg {
+    width: 16px;
+    height: 16px;
+    color: var(--warn);
+    flex-shrink: 0;
+  }
+
+  .diag-text {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  /* Surface Card */
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 9px 14px;
+    min-height: 42px;
+  }
+
+  .row + .row {
+    border-top: 1px solid var(--border);
+  }
+
+  .row-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .row-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .row-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 68px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: var(--bg-surface-subtle);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 1px 0 var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+
+  /* Live Test Bar */
+  .test-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .mode-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    transition: background 140ms ease, color 140ms ease;
+  }
+
+  .mode-badge[data-mode="cn"] { background: var(--cn-soft); color: var(--cn); }
+  .mode-badge[data-mode="en"] { background: var(--en-soft); color: var(--en); }
+  .mode-badge[data-mode="caps"] { background: var(--caps-soft); color: var(--caps); }
+
+  .test-input {
+    flex: 1;
+    min-width: 0;
+    height: 28px;
+    padding: 0 9px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: var(--bg-surface-subtle);
+    color: var(--text-primary);
+    font-size: 12.5px;
+    outline: none;
+    user-select: text;
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+
+  .test-input:focus {
+    border-color: var(--border-strong);
+    background: var(--bg-surface);
+  }
+
+  .test-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .latency-tag {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Segmented Control */
+  .seg {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 7px;
+    background: var(--bg-seg);
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .seg button:hover {
+    color: var(--text-primary);
+  }
+
+  .seg button.active {
+    background: var(--bg-seg-active);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Range Slider */
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 132px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--switch-off);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--btn-primary-bg);
+    border: 2px solid var(--bg-surface);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: transform 100ms ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+
+  .val-num {
+    min-width: 48px;
+    text-align: right;
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+  }
+
+  /* Switch */
+  .switch {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--switch-off);
+    border: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 140ms ease;
+  }
+
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+    transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .switch[aria-checked="true"] {
+    background: var(--switch-on);
+  }
+
+  .switch[aria-checked="true"]::after {
+    transform: translateX(16px);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: var(--radius-ctrl);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+
+  .btn:hover {
+    background: var(--bg-surface-subtle);
+  }
+
+  .btn-primary {
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    border-color: transparent;
+  }
+
+  .btn-primary:hover {
+    background: var(--btn-primary-hover);
+  }
+
+  .btn-sm {
+    height: 24px;
+    padding: 0 8px;
+    font-size: 11.5px;
+  }
+
+  .btn-danger:hover {
+    color: var(--danger);
+    border-color: rgba(201, 59, 43, 0.35);
+  }
+
+  /* Apps Page */
+  .composer {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    padding: 13px 14px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .composer.open {
+    display: flex;
+  }
+
+  .composer-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .field {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: var(--radius-ctrl);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface-subtle);
+    color: var(--text-primary);
+    font-size: 12.5px;
+    outline: none;
+    user-select: text;
+    width: 100%;
+  }
+
+  .field:focus {
+    border-color: var(--en);
+    background: var(--bg-surface);
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
+
+  .running-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 92px;
+    overflow-y: auto;
+  }
+
+  .app-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 185px;
+    height: 25px;
+    padding: 0 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-surface-subtle);
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: border-color 110ms ease, background 110ms ease;
+  }
+
+  .app-chip:hover, .app-chip.selected {
+    border-color: var(--en);
+    background: var(--en-soft);
+  }
+
+  .app-chip span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .composer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  details.advanced {
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+
+  details.advanced summary {
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text-secondary);
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  details.advanced summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .adv-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .composer-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 4px;
+  }
+
+  .app-rule-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+
+  .app-rule-row + .app-rule-row {
+    border-top: 1px solid var(--border);
+  }
+
+  .app-meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .app-proc {
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    height: 19px;
+    padding: 0 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--bg-seg);
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .tag-cn { background: var(--cn-soft); color: var(--cn); }
+  .tag-en { background: var(--en-soft); color: var(--en); }
+  .tag-warn { background: var(--caps-soft); color: var(--caps); }
+
+  .empty-state {
+    padding: 26px 16px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12.5px;
+  }
+
+  /* Feedback Preview Stage */
+  .preview-stage {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--bg-surface-subtle);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .preview-triggers {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hud-pill-demo {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 30px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: var(--hud-bg);
+    border: 1px solid var(--hud-border);
+    box-shadow: var(--shadow-pill);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    transition: transform 130ms cubic-bezier(0.2, 0.9, 0.3, 1), opacity 130ms ease;
+  }
+
+  .hud-pill-demo.compact {
+    height: 26px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .hud-pill-demo.pulse {
+    transform: translateY(-2px);
+  }
+
+  .group-disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  .action-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .path-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .toast {
+    position: fixed;
+    right: 18px;
+    bottom: 16px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+    transition: opacity 150ms ease, transform 150ms ease;
+    box-shadow: var(--shadow-pill);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Navigation Rail -->
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">M</div>
+      <span class="brand-name">ModeTap</span>
+      <span class="brand-ver" id="verText">v0.2.0</span>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <button class="nav-btn active" data-tab="keys" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="12" rx="2.5"/>
+          <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>
+        </svg>
+        <span data-i18n="nav.keys">按键</span>
+      </button>
+      <button class="nav-btn" data-tab="apps" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+          <path d="M3 9h18"/>
+        </svg>
+        <span data-i18n="nav.apps">应用规则</span>
+        <span class="nav-count" id="appsCount">0</span>
+      </button>
+      <button class="nav-btn" data-tab="feedback" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+        <span data-i18n="nav.feedback">反馈与通用</span>
+      </button>
+    </nav>
+
+    <div class="rail-footer">
+      <div class="status-card">
+        <span class="status-pill">
+          <span class="dot dot-ok" id="statusDot"></span>
+          <span id="statusText" data-i18n="status.running">运行中</span>
+        </span>
+        <button class="btn btn-sm" id="pauseBtn" data-i18n="action.pause">暂停</button>
+      </div>
+      <div class="rail-tools">
+        <button class="icon-btn" id="themeCycleBtn" title="Theme">
+          <svg id="themeCycleIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <span id="themeCycleLabel">自动</span>
+        </button>
+        <button class="icon-btn" id="langBtn">中 / EN</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- TAB 1: KEYS -->
+    <section class="page active" id="page-keys">
+      <div class="page-head">
+        <h1 class="page-title" data-i18n="nav.keys">按键</h1>
+      </div>
+
+      <!-- On-demand Diagnostic Banner -->
+      <div class="diag-banner" id="diagBanner">
+        <div class="diag-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 9v4M12 17h.01"/>
+            <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+          </svg>
+          <span class="diag-text" id="diagText"></span>
+        </div>
+        <button class="btn btn-sm" id="diagActionBtn" data-i18n="diag.fix">前往设置</button>
+      </div>
+
+      <!-- Live Test Strip -->
+      <div class="test-bar">
+        <span class="mode-badge" id="liveModeBadge" data-mode="en">
+          <span class="dot dot-en" id="liveModeDot"></span>
+          <span id="liveModeLabel">EN</span>
+        </span>
+        <input class="test-input" id="liveTestInput" type="text" data-i18n-placeholder="keys.testPlaceholder" placeholder="在此点按左 / 右 Shift 实时测试">
+        <span class="latency-tag" id="latencyTag">--</span>
+      </div>
+
+      <!-- Core Bindings -->
+      <div class="card">
+        <div class="row">
+          <div class="row-label">
+            <span class="kbd">L Shift</span>
+            <span class="row-title" data-i18n="keys.leftShift">单点左 Shift</span>
+          </div>
+          <div class="seg" data-key="left_shift">
+            <button data-val="en" data-i18n="mode.en">英文</button>
+            <button data-val="cn" data-i18n="mode.cn">中文</button>
+            <button data-val="toggle" data-i18n="mode.toggle">切换</button>
+            <button data-val="none" data-i18n="mode.none">停用</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-label">
+            <span class="kbd">R Shift</span>
+            <span class="row-title" data-i18n="keys.rightShift">单点右 Shift</span>
+          </div>
+          <div class="seg" data-key="right_shift">
+            <button data-val="en" data-i18n="mode.en">英文</button>
+            <button data-val="cn" data-i18n="mode.cn">中文</button>
+            <button data-val="toggle" data-i18n="mode.toggle">切换</button>
+            <button data-val="none" data-i18n="mode.none">停用</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-label">
+            <span class="kbd">Caps</span>
+            <span class="row-title">Caps Lock</span>
+          </div>
+          <div class="seg" data-key="caps_lock">
+            <button data-val="native" data-i18n="mode.native">原生大写</button>
+            <button data-val="toggle" data-i18n="mode.toggle">切换</button>
+            <button data-val="en" data-i18n="mode.en">英文</button>
+            <button data-val="cn" data-i18n="mode.cn">中文</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tap Behavior -->
+      <div class="card">
+        <div class="row">
+          <span class="row-title" data-i18n="keys.cnComposing">中文组词时按中文键</span>
+          <div class="seg" data-key="cn_composing_action">
+            <button data-val="commit_raw" data-i18n="keys.commitRaw">上屏原文</button>
+            <button data-val="commit_candidate" data-i18n="keys.commitCandidate">上屏候选词</button>
+            <button data-val="none" data-i18n="keys.commitNone">不处理</button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="row-title" data-i18n="keys.timeout">单点判定超时</span>
+          <div class="slider-wrap">
+            <input type="range" id="tapTimeoutRange" min="120" max="500" step="10" value="230">
+            <span class="val-num" id="tapTimeoutVal">230 ms</span>
+          </div>
+        </div>
+        <div class="row">
+          <span class="row-title" data-i18n="keys.exitCaps">切换时自动退出大写锁定</span>
+          <button class="switch" id="exitCapsSwitch" role="switch" aria-checked="true"></button>
+        </div>
+        <div class="row">
+          <span class="row-title" data-i18n="keys.gameBypass">全屏游戏时自动跳过</span>
+          <button class="switch" id="gameBypassSwitch" role="switch" aria-checked="true"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: APPS -->
+    <section class="page" id="page-apps">
+      <div class="page-head">
+        <h1 class="page-title" data-i18n="nav.apps">应用规则</h1>
+        <button class="btn btn-primary" id="openComposerBtn">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span data-i18n="apps.add">添加应用</span>
+        </button>
+      </div>
+
+      <!-- Inline Rule Composer -->
+      <div class="composer" id="appComposer">
+        <div class="composer-grid">
+          <input class="field" id="appProcInput" type="text" data-i18n-placeholder="apps.procPlaceholder" placeholder="进程名，如 WindowsTerminal.exe">
+          <button class="btn" id="refreshRunningBtn" data-i18n="apps.refresh">刷新窗口</button>
+        </div>
+
+        <div class="running-list" id="runningList"></div>
+
+        <div class="composer-row">
+          <span class="row-title" data-i18n="apps.onFocus">切入窗口时</span>
+          <div class="seg" id="appOnFocusSeg">
+            <button data-val="keep" class="active" data-i18n="apps.keep">保持</button>
+            <button data-val="en" data-i18n="mode.en">英文</button>
+            <button data-val="cn" data-i18n="mode.cn">中文</button>
+          </div>
+        </div>
+
+        <div class="composer-row">
+          <span class="row-title" data-i18n="apps.behavior">按键策略</span>
+          <div class="seg" id="appBehaviorSeg">
+            <button data-val="normal" class="active" data-i18n="apps.normal">正常</button>
+            <button data-val="pause" data-i18n="apps.pause">暂停点切</button>
+            <button data-val="ignore_switch" data-i18n="apps.ignore">忽略切换</button>
+          </div>
+        </div>
+
+        <details class="advanced" id="appAdvDetails">
+          <summary data-i18n="apps.advanced">高级匹配（标题 / 类名，填即生效）</summary>
+          <div class="adv-fields">
+            <input class="field" id="appTitleInput" type="text" data-i18n-placeholder="apps.titlePlaceholder" placeholder="窗口标题包含">
+            <input class="field" id="appClassInput" type="text" data-i18n-placeholder="apps.classPlaceholder" placeholder="窗口类名">
+          </div>
+        </details>
+
+        <div class="composer-actions">
+          <button class="btn" id="cancelComposerBtn" data-i18n="action.cancel">取消</button>
+          <button class="btn btn-primary" id="saveAppBtn" data-i18n="action.save">保存规则</button>
+        </div>
+      </div>
+
+      <!-- Rules List -->
+      <div class="card" id="appsCard"></div>
+    </section>
+
+    <!-- TAB 3: FEEDBACK & GENERAL -->
+    <section class="page" id="page-feedback">
+      <div class="page-head">
+        <h1 class="page-title" data-i18n="nav.feedback">反馈与通用</h1>
+      </div>
+
+      <!-- HUD & Visual Feedback -->
+      <div class="card">
+        <div class="preview-stage">
+          <div class="preview-triggers">
+            <button class="btn btn-sm" data-preview="cn" data-i18n="fb.prevCn">预览 中</button>
+            <button class="btn btn-sm" data-preview="en" data-i18n="fb.prevEn">预览 EN</button>
+            <button class="btn btn-sm" data-preview="caps" data-i18n="fb.prevCaps">预览 CAPS</button>
+          </div>
+          <div class="hud-pill-demo" id="hudPillDemo">
+            <span class="dot dot-cn" id="hudDemoDot"></span>
+            <span id="hudDemoText">中</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <span class="row-title" data-i18n="fb.hud">轻提示胶囊</span>
+          <button class="switch" id="hudEnabledSwitch" role="switch" aria-checked="false"></button>
+        </div>
+
+        <div id="hudSubGroup">
+          <div class="row">
+            <span class="row-title" data-i18n="fb.anchor">显示位置</span>
+            <div class="seg" data-hud-key="anchor">
+              <button data-val="bottom_center" data-i18n="fb.anchorBottom">屏幕下方</button>
+              <button data-val="window_top" data-i18n="fb.anchorTop">窗口顶部</button>
+              <button data-val="caret_or_bottom" data-i18n="fb.anchorCaret">光标旁</button>
+            </div>
+          </div>
+
+          <div class="row">
+            <span class="row-title" data-i18n="fb.size">胶囊尺寸</span>
+            <div class="seg" data-hud-key="size">
+              <button data-val="compact" data-i18n="fb.compact">紧凑</button>
+              <button data-val="standard" data-i18n="fb.standard">标准</button>
+            </div>
+          </div>
+
+          <div class="row">
+            <span class="row-title" data-i18n="fb.duration">停留时长</span>
+            <div class="slider-wrap">
+              <input type="range" id="hudDurationRange" min="400" max="1500" step="50" value="750">
+              <span class="val-num" id="hudDurationVal">750 ms</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <span class="row-title" data-i18n="fb.trayBadge">托盘状态图标</span>
+          <button class="switch" id="trayBadgeSwitch" role="switch" aria-checked="true"></button>
+        </div>
+
+        <div class="row">
+          <span class="row-title" data-i18n="fb.windowBorder">Win11 窗口细边框</span>
+          <button class="switch" id="windowBorderSwitch" role="switch" aria-checked="false"></button>
+        </div>
+      </div>
+
+      <!-- System & Data -->
+      <div class="card">
+        <div class="row">
+          <span class="row-title" data-i18n="sys.theme">界面外观</span>
+          <div class="seg" id="themeSeg">
+            <button data-val="auto" data-i18n="theme.auto">自动</button>
+            <button data-val="light" data-i18n="theme.light">浅色</button>
+            <button data-val="dark" data-i18n="theme.dark">深色</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <span class="row-title" data-i18n="sys.autostart">开机自启动</span>
+          <button class="switch" id="autostartSwitch" role="switch" aria-checked="false"></button>
+        </div>
+
+        <div class="row">
+          <span class="row-title" data-i18n="sys.elevated">以管理员权限运行</span>
+          <button class="switch" id="elevatedSwitch" role="switch" aria-checked="false"></button>
+        </div>
+
+        <div class="action-strip">
+          <button class="btn" id="openDirBtn" data-i18n="sys.openDir">打开数据目录</button>
+          <button class="btn" id="shortcutBtn" data-i18n="sys.shortcut">创建快捷方式</button>
+          <button class="btn" id="exportBtn" data-i18n="sys.export">导出配置</button>
+          <button class="btn" id="importBtn" data-i18n="sys.import">导入配置</button>
+          <button class="btn" id="restartBtn" data-i18n="sys.restart">重启服务</button>
+        </div>
+      </div>
+
+      <div class="path-foot">
+        <span id="dataDirText">%APPDATA%\ModeTap</span>
+        <span id="elevBadge"></span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const I18N = {
+    'zh-CN': {
+      'nav.keys': '按键',
+      'nav.apps': '应用规则',
+      'nav.feedback': '反馈与通用',
+      'status.running': '运行中',
+      'status.paused': '已暂停',
+      'action.pause': '暂停',
+      'action.resume': '恢复',
+      'action.cancel': '取消',
+      'action.save': '保存规则',
+      'diag.fix': '前往设置',
+      'keys.testPlaceholder': '在此点按左 / 右 Shift 实时测试',
+      'keys.leftShift': '单点左 Shift',
+      'keys.rightShift': '单点右 Shift',
+      'keys.timeout': '单点判定超时',
+      'keys.exitCaps': '切换时自动退出大写锁定',
+      'keys.gameBypass': '全屏游戏时自动跳过',
+      'keys.cnComposing': '中文组词时按中文键',
+      'keys.commitRaw': '上屏原文',
+      'keys.commitCandidate': '上屏候选词',
+      'keys.commitNone': '不处理',
+      'mode.en': '英文',
+      'mode.cn': '中文',
+      'mode.toggle': '切换',
+      'mode.none': '停用',
+      'mode.native': '原生大写',
+      'apps.add': '添加应用',
+      'apps.procPlaceholder': '进程名，如 WindowsTerminal.exe',
+      'apps.refresh': '刷新窗口',
+      'apps.onFocus': '切入窗口时',
+      'apps.keep': '保持',
+      'apps.behavior': '按键策略',
+      'apps.normal': '正常',
+      'apps.pause': '暂停点切',
+      'apps.ignore': '忽略切换',
+      'apps.advanced': '高级匹配（标题 / 类名，填即生效）',
+      'apps.titlePlaceholder': '窗口标题包含',
+      'apps.classPlaceholder': '窗口类名',
+      'apps.empty': '暂无应用规则',
+      'apps.edit': '编辑',
+      'apps.delete': '删除',
+      'fb.prevCn': '预览 中',
+      'fb.prevEn': '预览 EN',
+      'fb.prevCaps': '预览 CAPS',
+      'fb.hud': '轻提示胶囊',
+      'fb.anchor': '显示位置',
+      'fb.anchorBottom': '屏幕下方',
+      'fb.anchorTop': '窗口顶部',
+      'fb.anchorCaret': '光标旁',
+      'fb.size': '胶囊尺寸',
+      'fb.compact': '紧凑',
+      'fb.standard': '标准',
+      'fb.duration': '停留时长',
+      'fb.trayBadge': '托盘状态图标',
+      'fb.windowBorder': 'Win11 窗口细边框',
+      'sys.theme': '界面外观',
+      'theme.auto': '自动',
+      'theme.light': '浅色',
+      'theme.dark': '深色',
+      'sys.autostart': '开机自启动',
+      'sys.elevated': '以管理员权限运行',
+      'sys.openDir': '打开数据目录',
+      'sys.shortcut': '创建快捷方式',
+      'sys.export': '导出配置',
+      'sys.import': '导入配置',
+      'sys.restart': '重启服务',
+      'toast.saved': '已保存',
+      'toast.shortcut': '快捷方式已创建',
+      'toast.exported': '配置已导出',
+      'toast.imported': '配置已导入',
+      'toast.restarted': '正在重启服务',
+      'elev.admin': '管理员权限',
+      'elev.user': '标准权限'
+    },
+    'en-US': {
+      'nav.keys': 'Keys',
+      'nav.apps': 'App Rules',
+      'nav.feedback': 'Feedback & General',
+      'status.running': 'Running',
+      'status.paused': 'Paused',
+      'action.pause': 'Pause',
+      'action.resume': 'Resume',
+      'action.cancel': 'Cancel',
+      'action.save': 'Save Rule',
+      'diag.fix': 'Open Settings',
+      'keys.testPlaceholder': 'Tap Left / Right Shift here to test',
+      'keys.leftShift': 'Tap Left Shift',
+      'keys.rightShift': 'Tap Right Shift',
+      'keys.timeout': 'Tap Timeout',
+      'keys.exitCaps': 'Exit Caps Lock on switch',
+      'keys.gameBypass': 'Bypass in fullscreen games',
+      'keys.cnComposing': 'CN key while composing',
+      'keys.commitRaw': 'Commit raw',
+      'keys.commitCandidate': 'Commit word',
+      'keys.commitNone': 'Ignore',
+      'mode.en': 'EN',
+      'mode.cn': 'CN',
+      'mode.toggle': 'Toggle',
+      'mode.none': 'Off',
+      'mode.native': 'Native',
+      'apps.add': 'Add App',
+      'apps.procPlaceholder': 'Process name, e.g. WindowsTerminal.exe',
+      'apps.refresh': 'Refresh',
+      'apps.onFocus': 'On Focus',
+      'apps.keep': 'Keep',
+      'apps.behavior': 'Key Behavior',
+      'apps.normal': 'Normal',
+      'apps.pause': 'Pause Tap',
+      'apps.ignore': 'Ignore Switch',
+      'apps.advanced': 'Advanced match (title / class, active when set)',
+      'apps.titlePlaceholder': 'Window title contains',
+      'apps.classPlaceholder': 'Window class',
+      'apps.empty': 'No app rules yet',
+      'apps.edit': 'Edit',
+      'apps.delete': 'Delete',
+      'fb.prevCn': 'Preview 中',
+      'fb.prevEn': 'Preview EN',
+      'fb.prevCaps': 'Preview CAPS',
+      'fb.hud': 'Micro-HUD Pill',
+      'fb.anchor': 'Placement',
+      'fb.anchorBottom': 'Bottom',
+      'fb.anchorTop': 'Window Top',
+      'fb.anchorCaret': 'Near Caret',
+      'fb.size': 'Pill Size',
+      'fb.compact': 'Compact',
+      'fb.standard': 'Standard',
+      'fb.duration': 'Duration',
+      'fb.trayBadge': 'Tray State Icon',
+      'fb.windowBorder': 'Win11 Window Accent Border',
+      'sys.theme': 'Appearance',
+      'theme.auto': 'Auto',
+      'theme.light': 'Light',
+      'theme.dark': 'Dark',
+      'sys.autostart': 'Launch at Startup',
+      'sys.elevated': 'Run as Administrator',
+      'sys.openDir': 'Data Folder',
+      'sys.shortcut': 'Create Shortcuts',
+      'sys.export': 'Export',
+      'sys.import': 'Import',
+      'sys.restart': 'Restart',
+      'toast.saved': 'Saved',
+      'toast.shortcut': 'Shortcuts created',
+      'toast.exported': 'Config exported',
+      'toast.imported': 'Config imported',
+      'toast.restarted': 'Restarting daemon',
+      'elev.admin': 'Elevated',
+      'elev.user': 'Standard'
+    }
+  };
+
+  let state = {
+    config: {
+      schema_version: 1,
+      general: { autostart: false, run_elevated: false, language: 'auto' },
+      keys: {
+        tap_timeout_ms: 230,
+        exit_caps_on_switch: true,
+        left_shift: 'en',
+        right_shift: 'cn',
+        caps_lock: 'native',
+        fullscreen_game_bypass: true,
+        cn_composing_action: 'commit_raw'
+      },
+      feedback: {
+        theme: 'auto',
+        tray_badge: true,
+        window_border: false,
+        hud: { enabled: false, anchor: 'bottom_center', size: 'compact', duration_ms: 750 }
+      },
+      apps: []
+    },
+    runtime: {
+      paused: false,
+      mode: 'en',
+      last_latency_ms: null,
+      version: '0.2.0',
+      data_dir: '%APPDATA%\\ModeTap',
+      is_elevated: false,
+      system_theme: 'light',
+      forced_theme: null
+    },
+    diagnostics: []
+  };
+
+  let editingIndex = -1;
+  let runningApps = [];
+  let toastTimer = null;
+  let saveTimer = null;
+
+  // RPC Bridge
+  let rpcSeq = 1;
+  const pending = new Map();
+  const hasWebView = !!(window.chrome && window.chrome.webview);
+
+  if (hasWebView) {
+    window.chrome.webview.addEventListener('message', (ev) => {
+      const msg = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
+      if (msg && msg.id && pending.has(msg.id)) {
+        const { resolve, reject } = pending.get(msg.id);
+        pending.delete(msg.id);
+        if (msg.ok === false) reject(new Error(msg.error || 'IPC error'));
+        else resolve(msg.data);
+        return;
+      }
+      if (msg && msg.event) handleHostEvent(msg.event, msg.payload);
+    });
+  }
+
+  function invoke(cmd, payload = {}) {
+    if (!hasWebView) return Promise.resolve(null);
+    return new Promise((resolve, reject) => {
+      const id = rpcSeq++;
+      pending.set(id, { resolve, reject });
+      window.chrome.webview.postMessage(JSON.stringify({ id, cmd, payload }));
+      setTimeout(() => {
+        if (pending.has(id)) {
+          pending.delete(id);
+          reject(new Error('IPC timeout'));
+        }
+      }, 4000);
+    });
+  }
+
+  function handleHostEvent(event, payload) {
+    if (event === 'state_changed' && payload) {
+      if (payload.mode) state.runtime.mode = String(payload.mode).toLowerCase();
+      if (typeof payload.paused === 'boolean') state.runtime.paused = payload.paused;
+      if (typeof payload.last_latency_ms === 'number') state.runtime.last_latency_ms = payload.last_latency_ms;
+      renderLiveStatus();
+    } else if (event === 'theme_changed' && payload && payload.system_theme) {
+      state.runtime.system_theme = payload.system_theme;
+      applyTheme();
+    } else if (event === 'diagnostics_updated' && Array.isArray(payload)) {
+      state.diagnostics = payload;
+      renderDiagnostics();
+    }
+  }
+
+  function lang() {
+    const l = state.config.general.language;
+    if (l === 'en-US') return 'en-US';
+    if (l === 'zh-CN') return 'zh-CN';
+    if (window.__MODETAP_INIT__ && window.__MODETAP_INIT__.system_lang) {
+      return window.__MODETAP_INIT__.system_lang;
+    }
+    const nav = (navigator.language || '').toLowerCase();
+    return nav.startsWith('zh') ? 'zh-CN' : 'en-US';
+  }
+
+  function t(key) {
+    return (I18N[lang()] && I18N[lang()][key]) || I18N['zh-CN'][key] || key;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1500);
+  }
+
+  function resolveTheme() {
+    if (state.runtime.forced_theme === 'light' || state.runtime.forced_theme === 'dark') {
+      return state.runtime.forced_theme;
+    }
+    const pref = state.config.feedback.theme || 'auto';
+    if (pref === 'light' || pref === 'dark') return pref;
+    if (state.runtime.system_theme === 'dark' || state.runtime.system_theme === 'light') {
+      return state.runtime.system_theme;
+    }
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function applyTheme() {
+    const resolved = resolveTheme();
+    document.documentElement.setAttribute('data-theme', resolved);
+    const pref = state.runtime.forced_theme || state.config.feedback.theme || 'auto';
+    document.getElementById('themeCycleLabel').textContent = t('theme.' + pref);
+    const iconEl = document.getElementById('themeCycleIcon');
+    if (iconEl) {
+      iconEl.innerHTML = resolved === 'dark'
+        ? '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
+        : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+    }
+    setSegActive(document.getElementById('themeSeg'), state.config.feedback.theme || 'auto');
+  }
+
+  function applyI18n() {
+    document.documentElement.lang = lang();
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+    });
+    applyTheme();
+    renderLiveStatus();
+    renderApps();
+    renderRuntimeMeta();
+  }
+
+  function setSegActive(segEl, val) {
+    if (!segEl) return;
+    segEl.querySelectorAll('button').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.val === val);
+    });
+  }
+
+  function renderLiveStatus() {
+    const paused = !!state.runtime.paused;
+    document.getElementById('statusDot').className = 'dot ' + (paused ? 'dot-paused' : 'dot-ok');
+    document.getElementById('statusText').textContent = t(paused ? 'status.paused' : 'status.running');
+    document.getElementById('pauseBtn').textContent = t(paused ? 'action.resume' : 'action.pause');
+
+    const mode = (state.runtime.mode || 'en').toLowerCase();
+    const badge = document.getElementById('liveModeBadge');
+    const dot = document.getElementById('liveModeDot');
+    const label = document.getElementById('liveModeLabel');
+    badge.dataset.mode = mode === 'cn' || mode === 'caps' ? mode : 'en';
+    dot.className = 'dot ' + (mode === 'cn' ? 'dot-cn' : mode === 'caps' ? 'dot-caps' : 'dot-en');
+    label.textContent = mode === 'cn' ? '中' : mode === 'caps' ? 'CAPS' : 'EN';
+
+    const lat = state.runtime.last_latency_ms;
+    document.getElementById('latencyTag').textContent = typeof lat === 'number' ? `${lat.toFixed(1)} ms` : '--';
+  }
+
+  function renderDiagnostics() {
+    const banner = document.getElementById('diagBanner');
+    const issues = state.diagnostics || [];
+    if (!issues.length) {
+      banner.classList.remove('visible');
+    } else {
+      const first = issues[0];
+      document.getElementById('diagText').textContent = first.title || first.detail || first.message || '';
+      const btn = document.getElementById('diagActionBtn');
+      const actionId = first.action_id || '';
+      btn.style.display = (actionId || first.action_uri) ? '' : 'none';
+      btn.onclick = () => {
+        if (actionId === 'open_ms_pinyin_settings') {
+          invoke('open_ms_settings', { uri: 'ms-settings:regionlanguage-chsime-pinyin' }).catch(() => {});
+        } else if (actionId === 'enable_elevated') {
+          document.querySelector('.nav-btn[data-tab="feedback"]').click();
+        } else if (first.action_uri) {
+          invoke('open_ms_settings', { uri: first.action_uri }).catch(() => {});
+        }
+      };
+      banner.classList.add('visible');
+    }
+  }
+
+  function renderControls() {
+    const k = state.config.keys;
+    document.querySelectorAll('.seg[data-key]').forEach((seg) => {
+      const val = k[seg.dataset.key] || (seg.dataset.key === 'cn_composing_action' ? 'commit_raw' : '');
+      setSegActive(seg, val);
+    });
+    const timeout = Number(k.tap_timeout_ms) || 230;
+    document.getElementById('tapTimeoutRange').value = timeout;
+    document.getElementById('tapTimeoutVal').textContent = `${timeout} ms`;
+    document.getElementById('exitCapsSwitch').setAttribute('aria-checked', String(!!k.exit_caps_on_switch));
+    document.getElementById('gameBypassSwitch').setAttribute('aria-checked', String(k.fullscreen_game_bypass !== false));
+
+    const fb = state.config.feedback;
+    const hud = fb.hud || {};
+    document.getElementById('hudEnabledSwitch').setAttribute('aria-checked', String(!!hud.enabled));
+    document.getElementById('hudSubGroup').classList.toggle('group-disabled', !hud.enabled);
+    document.querySelectorAll('.seg[data-hud-key]').forEach((seg) => {
+      setSegActive(seg, hud[seg.dataset.hudKey]);
+    });
+    const dur = Number(hud.duration_ms) || 750;
+    document.getElementById('hudDurationRange').value = dur;
+    document.getElementById('hudDurationVal').textContent = `${dur} ms`;
+    document.getElementById('trayBadgeSwitch').setAttribute('aria-checked', String(!!fb.tray_badge));
+    document.getElementById('windowBorderSwitch').setAttribute('aria-checked', String(!!fb.window_border));
+    document.getElementById('hudPillDemo').classList.toggle('compact', hud.size !== 'standard');
+
+    const g = state.config.general;
+    document.getElementById('autostartSwitch').setAttribute('aria-checked', String(!!g.autostart));
+    document.getElementById('elevatedSwitch').setAttribute('aria-checked', String(!!g.run_elevated));
+
+    applyTheme();
+    renderLiveStatus();
+    renderDiagnostics();
+    renderApps();
+    renderRuntimeMeta();
+  }
+
+  function renderRuntimeMeta() {
+    document.getElementById('verText').textContent = 'v' + (state.runtime.version || '0.2.0');
+    document.getElementById('dataDirText').textContent = state.runtime.data_dir || '';
+    document.getElementById('elevBadge').textContent = t(state.runtime.is_elevated ? 'elev.admin' : 'elev.user');
+  }
+
+  function renderApps() {
+    const apps = state.config.apps || [];
+    document.getElementById('appsCount').textContent = String(apps.length);
+    const card = document.getElementById('appsCard');
+    card.innerHTML = '';
+
+    if (!apps.length) {
+      const div = document.createElement('div');
+      div.className = 'empty-state';
+      div.textContent = t('apps.empty');
+      card.appendChild(div);
+      return;
+    }
+
+    apps.forEach((rule, idx) => {
+      const row = document.createElement('div');
+      row.className = 'app-rule-row';
+
+      const sw = document.createElement('button');
+      sw.className = 'switch';
+      sw.setAttribute('role', 'switch');
+      sw.setAttribute('aria-checked', String(rule.enabled !== false));
+      sw.onclick = () => {
+        rule.enabled = rule.enabled === false;
+        renderApps();
+        persistConfig();
+      };
+
+      const meta = document.createElement('div');
+      meta.className = 'app-meta';
+      const proc = document.createElement('div');
+      proc.className = 'app-proc';
+      proc.textContent = rule.process || '*';
+      meta.appendChild(proc);
+
+      const extras = [];
+      if (rule.title_contains) extras.push(`title:${rule.title_contains}`);
+      if (rule.window_class) extras.push(`class:${rule.window_class}`);
+      if (extras.length) {
+        const sub = document.createElement('div');
+        sub.className = 'row-sub';
+        sub.textContent = extras.join(' · ');
+        meta.appendChild(sub);
+      }
+
+      const focusTag = document.createElement('span');
+      const onFocus = rule.on_focus || 'keep';
+      focusTag.className = 'tag ' + (onFocus === 'cn' ? 'tag-cn' : onFocus === 'en' ? 'tag-en' : '');
+      focusTag.textContent = onFocus === 'cn' ? t('mode.cn') : onFocus === 'en' ? t('mode.en') : t('apps.keep');
+
+      const behTag = document.createElement('span');
+      const beh = rule.behavior || 'normal';
+      behTag.className = 'tag';
+      behTag.textContent = beh === 'pause' ? t('apps.pause') : beh === 'ignore_switch' ? t('apps.ignore') : t('apps.normal');
+
+      const editBtn = document.createElement('button');
+      editBtn.className = 'btn btn-sm';
+      editBtn.textContent = t('apps.edit');
+      editBtn.onclick = () => openComposer(idx);
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn btn-sm btn-danger';
+      delBtn.textContent = t('apps.delete');
+      delBtn.onclick = () => {
+        state.config.apps.splice(idx, 1);
+        renderApps();
+        persistConfig();
+      };
+
+      row.append(sw, meta, focusTag, behTag, editBtn, delBtn);
+      card.appendChild(row);
+    });
+  }
+
+  function openComposer(idx = -1) {
+    editingIndex = idx;
+    const comp = document.getElementById('appComposer');
+    comp.classList.add('open');
+
+    const rule = idx >= 0 ? state.config.apps[idx] : {
+      process: '', on_focus: 'keep', behavior: 'normal', title_contains: '', window_class: '', enabled: true
+    };
+    document.getElementById('appProcInput').value = rule.process || '';
+    document.getElementById('appTitleInput').value = rule.title_contains || '';
+    document.getElementById('appClassInput').value = rule.window_class || '';
+    setSegActive(document.getElementById('appOnFocusSeg'), rule.on_focus || 'keep');
+    setSegActive(document.getElementById('appBehaviorSeg'), rule.behavior || 'normal');
+    document.getElementById('appAdvDetails').open = !!(rule.title_contains || rule.window_class);
+    loadRunningApps();
+  }
+
+  function closeComposer() {
+    editingIndex = -1;
+    document.getElementById('appComposer').classList.remove('open');
+  }
+
+  async function loadRunningApps() {
+    try {
+      const list = await invoke('list_running_apps');
+      if (Array.isArray(list)) runningApps = list;
+    } catch (_) {}
+    const box = document.getElementById('runningList');
+    box.innerHTML = '';
+    const seen = new Set();
+    runningApps.forEach((item) => {
+      if (!item || !item.process) return;
+      const key = item.process.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'app-chip';
+      chip.title = item.title ? `${item.process} · ${item.title}` : item.process;
+      const span = document.createElement('span');
+      span.textContent = item.process;
+      chip.appendChild(span);
+      chip.onclick = () => {
+        document.getElementById('appProcInput').value = item.process;
+        box.querySelectorAll('.app-chip').forEach((c) => c.classList.remove('selected'));
+        chip.classList.add('selected');
+      };
+      box.appendChild(chip);
+    });
+  }
+
+  function persistConfig(immediate = false) {
+    clearTimeout(saveTimer);
+    const run = async () => {
+      try {
+        const res = await invoke('save_config', { config: state.config });
+        if (res && res.diagnostics && Array.isArray(res.diagnostics.items)) {
+          state.diagnostics = res.diagnostics.items;
+          renderDiagnostics();
+        }
+        showToast(t('toast.saved'));
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : String(err || 'Save failed');
+        showToast(msg);
+      }
+    };
+    if (immediate) run();
+    else saveTimer = setTimeout(run, 180);
+  }
+
+  function triggerDemoHud(mode) {
+    const demo = document.getElementById('hudPillDemo');
+    const dot = document.getElementById('hudDemoDot');
+    const text = document.getElementById('hudDemoText');
+    dot.className = 'dot ' + (mode === 'cn' ? 'dot-cn' : mode === 'caps' ? 'dot-caps' : 'dot-en');
+    text.textContent = mode === 'cn' ? '中' : mode === 'caps' ? 'CAPS' : 'EN';
+    demo.classList.remove('pulse');
+    void demo.offsetWidth;
+    demo.classList.add('pulse');
+    setTimeout(() => demo.classList.remove('pulse'), 180);
+    invoke('preview_hud', { mode, theme: resolveTheme() }).catch(() => {});
+  }
+
+  // Event Wiring
+  document.querySelectorAll('.nav-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        const active = b.dataset.tab === target;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      document.querySelectorAll('.page').forEach((p) => {
+        p.classList.toggle('active', p.id === 'page-' + target);
+      });
+    });
+  });
+
+  document.getElementById('pauseBtn').addEventListener('click', async () => {
+    const nextPaused = !state.runtime.paused;
+    try {
+      const res = await invoke('set_paused', { paused: nextPaused });
+      if (res && typeof res.paused === 'boolean') state.runtime.paused = res.paused;
+      else state.runtime.paused = nextPaused;
+    } catch (_) {
+      state.runtime.paused = nextPaused;
+    }
+    renderLiveStatus();
+  });
+
+  document.getElementById('liveTestInput').addEventListener('keyup', (e) => {
+    if (e.key === 'Shift' || e.key === 'CapsLock') {
+      setTimeout(refreshLiveState, 90);
+    }
+  });
+
+  document.getElementById('themeCycleBtn').addEventListener('click', () => {
+    const order = ['auto', 'light', 'dark'];
+    const cur = state.config.feedback.theme || 'auto';
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    state.runtime.forced_theme = null;
+    state.config.feedback.theme = next;
+    applyTheme();
+    invoke('set_theme_override', { theme: next }).catch(() => {});
+    persistConfig(true);
+  });
+
+  document.getElementById('langBtn').addEventListener('click', () => {
+    state.config.general.language = lang() === 'zh-CN' ? 'en-US' : 'zh-CN';
+    applyI18n();
+    persistConfig(true);
+  });
+
+  document.querySelectorAll('.seg[data-key]').forEach((seg) => {
+    seg.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      state.config.keys[seg.dataset.key] = btn.dataset.val;
+      setSegActive(seg, btn.dataset.val);
+      persistConfig(true);
+    });
+  });
+
+  document.getElementById('tapTimeoutRange').addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    state.config.keys.tap_timeout_ms = v;
+    document.getElementById('tapTimeoutVal').textContent = `${v} ms`;
+    persistConfig();
+  });
+
+  document.getElementById('exitCapsSwitch').addEventListener('click', (e) => {
+    const next = !state.config.keys.exit_caps_on_switch;
+    state.config.keys.exit_caps_on_switch = next;
+    e.currentTarget.setAttribute('aria-checked', String(next));
+    persistConfig(true);
+  });
+
+  document.getElementById('gameBypassSwitch').addEventListener('click', (e) => {
+    const next = !(state.config.keys.fullscreen_game_bypass !== false);
+    state.config.keys.fullscreen_game_bypass = next;
+    e.currentTarget.setAttribute('aria-checked', String(next));
+    persistConfig(true);
+  });
+
+  // Composer events
+  document.getElementById('openComposerBtn').addEventListener('click', () => openComposer(-1));
+  document.getElementById('cancelComposerBtn').addEventListener('click', closeComposer);
+  document.getElementById('refreshRunningBtn').addEventListener('click', loadRunningApps);
+
+  ['appOnFocusSeg', 'appBehaviorSeg'].forEach((id) => {
+    const seg = document.getElementById(id);
+    seg.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (btn) setSegActive(seg, btn.dataset.val);
+    });
+  });
+
+  document.getElementById('saveAppBtn').addEventListener('click', () => {
+    const process = document.getElementById('appProcInput').value.trim();
+    if (!process) {
+      document.getElementById('appProcInput').focus();
+      return;
+    }
+    const onFocusBtn = document.querySelector('#appOnFocusSeg button.active');
+    const behBtn = document.querySelector('#appBehaviorSeg button.active');
+    const titleVal = document.getElementById('appTitleInput').value.trim();
+    const classVal = document.getElementById('appClassInput').value.trim();
+    const prev = editingIndex >= 0 ? state.config.apps[editingIndex] : null;
+    const rule = {
+      process,
+      on_focus: onFocusBtn ? onFocusBtn.dataset.val : 'keep',
+      behavior: behBtn ? behBtn.dataset.val : 'normal',
+      enabled: prev ? prev.enabled !== false : true
+    };
+    if (titleVal) rule.title_contains = titleVal;
+    if (classVal) rule.window_class = classVal;
+    if (prev && prev.left_shift) rule.left_shift = prev.left_shift;
+    if (prev && prev.right_shift) rule.right_shift = prev.right_shift;
+    if (editingIndex >= 0) state.config.apps[editingIndex] = rule;
+    else state.config.apps.push(rule);
+    closeComposer();
+    renderApps();
+    persistConfig(true);
+  });
+
+  // Feedback events
+  document.querySelectorAll('[data-preview]').forEach((btn) => {
+    btn.addEventListener('click', () => triggerDemoHud(btn.dataset.preview));
+  });
+
+  document.getElementById('hudEnabledSwitch').addEventListener('click', (e) => {
+    const next = !state.config.feedback.hud.enabled;
+    state.config.feedback.hud.enabled = next;
+    e.currentTarget.setAttribute('aria-checked', String(next));
+    document.getElementById('hudSubGroup').classList.toggle('group-disabled', !next);
+    persistConfig(true);
+  });
+
+  document.querySelectorAll('.seg[data-hud-key]').forEach((seg) => {
+    seg.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      state.config.feedback.hud[seg.dataset.hudKey] = btn.dataset.val;
+      setSegActive(seg, btn.dataset.val);
+      if (seg.dataset.hudKey === 'size') {
+        document.getElementById('hudPillDemo').classList.toggle('compact', btn.dataset.val !== 'standard');
+      }
+      persistConfig(true);
+    });
+  });
+
+  document.getElementById('hudDurationRange').addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    state.config.feedback.hud.duration_ms = v;
+    document.getElementById('hudDurationVal').textContent = `${v} ms`;
+    persistConfig();
+  });
+
+  document.getElementById('trayBadgeSwitch').addEventListener('click', (e) => {
+    const next = !state.config.feedback.tray_badge;
+    state.config.feedback.tray_badge = next;
+    e.currentTarget.setAttribute('aria-checked', String(next));
+    persistConfig(true);
+  });
+
+  document.getElementById('windowBorderSwitch').addEventListener('click', (e) => {
+    const next = !state.config.feedback.window_border;
+    state.config.feedback.window_border = next;
+    e.currentTarget.setAttribute('aria-checked', String(next));
+    persistConfig(true);
+  });
+
+  document.getElementById('themeSeg').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    state.runtime.forced_theme = null;
+    state.config.feedback.theme = btn.dataset.val;
+    applyTheme();
+    invoke('set_theme_override', { theme: btn.dataset.val }).catch(() => {});
+    persistConfig(true);
+  });
+
+  document.getElementById('autostartSwitch').addEventListener('click', (e) => {
+    const next = !state.config.general.autostart;
+    state.config.general.autostart = next;
+    e.currentTarget.setAttribute('aria-checked', String(next));
+    persistConfig(true);
+  });
+
+  document.getElementById('elevatedSwitch').addEventListener('click', (e) => {
+    const next = !state.config.general.run_elevated;
+    state.config.general.run_elevated = next;
+    e.currentTarget.setAttribute('aria-checked', String(next));
+    persistConfig(true);
+  });
+
+  document.getElementById('openDirBtn').addEventListener('click', () => invoke('open_data_dir').catch(() => {}));
+  document.getElementById('shortcutBtn').addEventListener('click', async () => {
+    await invoke('create_shortcuts', { start_menu: true, desktop: false }).catch(() => {});
+    showToast(t('toast.shortcut'));
+  });
+  document.getElementById('exportBtn').addEventListener('click', async () => {
+    const res = await invoke('export_config').catch(() => null);
+    if (res && res.toml) {
+      try {
+        const blob = new Blob([res.toml], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'modetap-config.toml';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (_) {}
+    }
+    showToast(t('toast.exported'));
+  });
+  document.getElementById('importBtn').addEventListener('click', () => {
+    const picker = document.createElement('input');
+    picker.type = 'file';
+    picker.accept = '.toml,.txt';
+    picker.onchange = async () => {
+      const file = picker.files && picker.files[0];
+      if (!file) return;
+      const toml_text = await file.text();
+      try {
+        const res = await invoke('import_config', { toml_text });
+        if (res && res.config) {
+          applySnapshot(res);
+          applyI18n();
+          renderControls();
+          renderDiagnostics();
+          showToast(t('toast.imported'));
+        }
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : String(err || 'Import failed');
+        showToast(msg);
+      }
+    };
+    picker.click();
+  });
+  document.getElementById('restartBtn').addEventListener('click', async () => {
+    await invoke('restart_daemon').catch(() => {});
+    showToast(t('toast.restarted'));
+  });
+
+  function applySnapshot(data) {
+    if (!data) return;
+    if (data.config) {
+      state.config = Object.assign(state.config, data.config);
+      if (data.config.general) state.config.general = Object.assign({}, state.config.general, data.config.general);
+      if (data.config.keys) state.config.keys = Object.assign({}, state.config.keys, data.config.keys);
+      if (data.config.feedback) {
+        state.config.feedback = Object.assign({}, state.config.feedback, data.config.feedback);
+        if (data.config.feedback.hud) {
+          state.config.feedback.hud = Object.assign({}, state.config.feedback.hud, data.config.feedback.hud);
+        }
+      }
+      if (Array.isArray(data.config.apps)) state.config.apps = data.config.apps;
+    }
+    if (typeof data.paused === 'boolean') state.runtime.paused = data.paused;
+    if (data.current_mode) state.runtime.mode = String(data.current_mode).toLowerCase();
+    if (typeof data.last_switch_latency_ms === 'number') state.runtime.last_latency_ms = data.last_switch_latency_ms;
+    if (data.version) state.runtime.version = data.version;
+    if (data.data_dir) state.runtime.data_dir = data.data_dir;
+    if (typeof data.is_elevated === 'boolean') state.runtime.is_elevated = data.is_elevated;
+    if (data.system_theme) state.runtime.system_theme = data.system_theme;
+    if (data.forced_theme) state.runtime.forced_theme = data.forced_theme;
+    if (data.diagnostics && Array.isArray(data.diagnostics.items)) {
+      state.diagnostics = data.diagnostics.items;
+    } else if (Array.isArray(data.diagnostics)) {
+      state.diagnostics = data.diagnostics;
+    }
+  }
+
+  async function refreshLiveState() {
+    try {
+      const data = await invoke('get_state');
+      if (data) {
+        if (typeof data.paused === 'boolean') state.runtime.paused = data.paused;
+        if (data.current_mode) state.runtime.mode = String(data.current_mode).toLowerCase();
+        if (typeof data.last_switch_latency_ms === 'number') state.runtime.last_latency_ms = data.last_switch_latency_ms;
+        renderLiveStatus();
+      }
+    } catch (_) {}
+  }
+
+  // Boot
+  async function init() {
+    if (window.__MODETAP_INIT__) {
+      const boot = window.__MODETAP_INIT__;
+      if (boot.forced_theme) state.runtime.forced_theme = boot.forced_theme;
+      if (boot.system_theme) state.runtime.system_theme = boot.system_theme;
+      if (boot.version) state.runtime.version = boot.version;
+      applyTheme();
+    }
+    try {
+      const data = await invoke('get_state');
+      applySnapshot(data);
+    } catch (_) {}
+    applyI18n();
+    renderControls();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

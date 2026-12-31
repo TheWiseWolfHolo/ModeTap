@@ -1,0 +1,65 @@
+name: Bug Report
+description: Report a defect in switching behavior, IME compatibility, HUD, or Settings UI
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the unexpected behavior and what you expected instead.
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: ModeTap version
+      placeholder: "e.g. 0.2.0 (output of ModeTap.exe --version)"
+    validations:
+      required: true
+
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "e.g. Windows 11 24H2 (OS Build 26100)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: ime
+    attributes:
+      label: Active Chinese IME
+      options:
+        - Microsoft Pinyin
+        - WeType (微信输入法)
+        - Sogou Pinyin
+        - Rime (Weasel)
+        - Other (specify below)
+    validations:
+      required: true
+
+  - type: input
+    id: target_app
+    attributes:
+      label: Target application(s)
+      placeholder: "e.g. Code.exe, WindowsTerminal.exe, WeChat.exe"
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Focus ...
+        2. Tap Left Shift / Right Shift ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Smoke test output or logs (optional)
+      description: "Paste relevant lines from `ModeTap.exe --smoke-test` or `logs/modetap.log`. Privacy reminder: redact your Windows username, absolute paths (`data_dir`, `config_file`), and any private app names or window titles in `config.apps` before posting."
+      render: text
